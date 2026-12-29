@@ -9,9 +9,16 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+
+	if err := godotenv.Load(); err != nil {
+		slog.Error("failed to load environment variables", "error", err)
+		return
+	}
 
 	// Cria um contexto que será cancelado ao receber sinais de interrupção ou término
 	ctx, stop := signal.NotifyContext(

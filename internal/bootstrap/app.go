@@ -11,9 +11,23 @@ import (
 
 	"inventory-concurrency/internal/config"
 	httphandler "inventory-concurrency/internal/handler/http"
+	"inventory-concurrency/internal/infra/postgres"
 )
 
 func RunHTTP(ctx context.Context, cfg config.Config) error {
+
+	slog.Info(
+		"connecting to PostgreSQL",
+		slog.String("database_url", cfg.DatabaseURL),
+	)
+
+	// Postgres connection setup would go here.
+	pool, err := postgres.NewConnection(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("connect to postgres: %w", err)
+	}
+	defer pool.Close()
+
 	// HTTP Router
 	router := httphandler.NewRouter()
 
