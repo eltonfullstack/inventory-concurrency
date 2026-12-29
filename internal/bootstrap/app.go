@@ -1,0 +1,75 @@
+package bootstrap
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"time"
+
+	"inventory-concurrency/internal/config"
+	httphandler "inventory-concurrency/internal/handler/http"
+)
+
+func RunHTTP(ctx context.Context, cfg config.Config) error {
+	// HTTP Router
+	router := httphandler.NewRouter()
+
+	// HTTP Server
+	addr := fmt.Sprintf(":%s", cfg.HTTPPort)
+
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	// HTTP Listener
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return fmt.Errorf("listen http: %w", err)
+	}
+	defer listener.Close()
+
+	slog.Info(
+		"HTTP server listening",
+		slog.String("addr", addr),
+	)
+
+	errCh := make(chan error, 1)
+
+	go func() {
+		errCh <- server.Serve(listener)
+	}()
+
+	// Wait for either context cancellation or server error.
+	select {
+	case <-ctx.Done():
+		slog.Info("shutting down HTTP server")
+
+		shutdownCtx, cancel := context.WithTimeout(
+			context.Background(),
+			5*time.Second,
+		)
+		defer cancel()
+
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			_ = server.Close()
+			return fmt.Errorf("shutdown http server: %w", err)
+		}
+
+		slog.Info("HTTP server stopped")
+
+		return nil
+
+	case err := <-errCh:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+
+		return fmt.Errorf("serve http: %w", err)
+	}
+}
