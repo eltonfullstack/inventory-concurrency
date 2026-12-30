@@ -88,6 +88,33 @@ func (p *Product) Release(quantity valueobject.Quantity) error {
 	return nil
 }
 
+func RestoreProduct(
+	id valueobject.ProductID,
+	name valueobject.ProductName,
+	availableQuantity valueobject.Quantity,
+	reservedQuantity valueobject.Quantity,
+	createdAt time.Time,
+	updatedAt time.Time,
+) (*Product, error) {
+
+	if id.String() == "" || name.String() == "" {
+		return nil, ErrInvalidProduct
+	}
+
+	if createdAt.IsZero() || updatedAt.IsZero() {
+		return nil, ErrInvalidProduct
+	}
+
+	return &Product{
+		id:                id,
+		name:              name,
+		availableQuantity: availableQuantity,
+		reservedQuantity:  reservedQuantity,
+		createdAt:         createdAt,
+		updatedAt:         updatedAt,
+	}, nil
+}
+
 func (p *Product) ID() valueobject.ProductID {
 	return p.id
 }

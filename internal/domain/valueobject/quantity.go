@@ -9,7 +9,7 @@ type Quantity struct {
 }
 
 func NewQuantity(value int32) (Quantity, error) {
-	if value <= 0 {
+	if value < 0 {
 		return Quantity{}, ErrInvalidQuantity
 	}
 

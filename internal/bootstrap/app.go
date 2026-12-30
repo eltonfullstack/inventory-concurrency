@@ -11,7 +11,10 @@ import (
 
 	"inventory-concurrency/internal/config"
 	httphandler "inventory-concurrency/internal/handler/http"
+	"inventory-concurrency/internal/handler/http/routes"
 	"inventory-concurrency/internal/infra/postgres"
+	"inventory-concurrency/internal/usecase/product"
+	"inventory-concurrency/internal/usecase/reservation"
 )
 
 func RunHTTP(ctx context.Context, cfg config.Config) error {
@@ -28,8 +31,30 @@ func RunHTTP(ctx context.Context, cfg config.Config) error {
 	}
 	defer pool.Close()
 
+	productRepository := postgres.NewProductRepository(pool)
+	stockRepository := postgres.NewStockRepository(pool)
+
+	createProductUseCase := product.NewCreateProductUseCase(productRepository)
+	getProductUseCase := product.NewGetProductUseCase(productRepository)
+	reserveStockUseCase := reservation.NewReserveStockUseCase(stockRepository)
+
+	createProductHandler := httphandler.NewCreateProductHandler(
+		createProductUseCase,
+	)
+	getProductHandler := httphandler.NewGetProductHandler(
+		getProductUseCase,
+	)
+
+	reserveStockHandler := httphandler.NewReserveStockHandler(
+		reserveStockUseCase,
+	)
+
 	// HTTP Router
-	router := httphandler.NewRouter()
+	router := routes.NewRouter(
+		createProductHandler,
+		getProductHandler,
+		reserveStockHandler,
+	)
 
 	// HTTP Server
 	addr := fmt.Sprintf(":%s", cfg.HTTPPort)
