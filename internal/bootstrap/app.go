@@ -37,6 +37,9 @@ func RunHTTP(ctx context.Context, cfg config.Config) error {
 	createProductUseCase := product.NewCreateProductUseCase(productRepository)
 	getProductUseCase := product.NewGetProductUseCase(productRepository)
 	reserveStockUseCase := reservation.NewReserveStockUseCase(stockRepository)
+	releaseStockUseCase := reservation.NewReleaseStockUseCase(stockRepository)
+
+	healthHandler := httphandler.HealthHandler
 
 	createProductHandler := httphandler.NewCreateProductHandler(
 		createProductUseCase,
@@ -49,11 +52,17 @@ func RunHTTP(ctx context.Context, cfg config.Config) error {
 		reserveStockUseCase,
 	)
 
+	releaseStockHandler := httphandler.NewReleaseStockHandler(
+		releaseStockUseCase,
+	)
+
 	// HTTP Router
 	router := routes.NewRouter(
+		healthHandler,
 		createProductHandler,
 		getProductHandler,
 		reserveStockHandler,
+		releaseStockHandler,
 	)
 
 	// HTTP Server

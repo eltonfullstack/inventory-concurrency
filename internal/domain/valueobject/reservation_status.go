@@ -9,7 +9,7 @@ type ReservationStatus string
 const (
 	ReservationStatusPending   = ReservationStatus("PENDING")
 	ReservationStatusConfirmed = ReservationStatus("CONFIRMED")
-	ReservationStatusCancelled = ReservationStatus("CANCELLED")
+	ReservationStatusCanceled  = ReservationStatus("CANCELED")
 	ReservationStatusExpired   = ReservationStatus("EXPIRED")
 )
 
@@ -20,7 +20,7 @@ func NewReservationStatus(value string) (ReservationStatus, error) {
 	switch status {
 	case ReservationStatusPending,
 		ReservationStatusConfirmed,
-		ReservationStatusCancelled,
+		ReservationStatusCanceled,
 		ReservationStatusExpired:
 		return status, nil
 	default:

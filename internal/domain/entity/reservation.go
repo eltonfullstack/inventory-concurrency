@@ -65,7 +65,7 @@ func RestoreReservation(
 	switch status {
 	case valueobject.ReservationStatusPending,
 		valueobject.ReservationStatusConfirmed,
-		valueobject.ReservationStatusCancelled,
+		valueobject.ReservationStatusCanceled,
 		valueobject.ReservationStatusExpired:
 	default:
 		return nil, ErrInvalidReservation
@@ -98,7 +98,7 @@ func (r *Reservation) Cancel() error {
 		return ErrInvalidReservationTransition
 	}
 
-	r.status = valueobject.ReservationStatusCancelled
+	r.status = valueobject.ReservationStatusCanceled
 	r.updatedAt = time.Now().UTC()
 	return nil
 }
